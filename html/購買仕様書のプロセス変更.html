@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>購買仕様書 承認プロセス変更</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16324f;--amber:#b45309;--amber-bg:#fdf1e2;--ink:#1b2430;--muted:#55606d;--line:#d6dde5;--bg:#f4f6f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;font-size:19px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+.expand-all{max-width:1100px;margin:16px auto 0;padding:0 16px;text-align:right}
+.btn{font:inherit;font-size:15px;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
+h1{font-size:clamp(28px,4vw,44px);color:var(--navy);margin:24px 0 4px;line-height:1.3}
+.sub{color:var(--muted);margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:22px}
+.head{display:flex;align-items:center;gap:14px;padding:20px 26px;cursor:pointer;user-select:none}
+.head .n{width:42px;height:42px;border-radius:10px;background:var(--navy);color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+.head h2{margin:0;font-size:clamp(22px,2.8vw,30px);color:var(--navy);flex:1}
+.head svg{width:26px;height:26px;stroke:var(--muted);fill:none;stroke-width:2.5;transition:transform .2s}
+section.collapsed .head svg{transform:rotate(-90deg)}
+.body{padding:0 26px 26px}
+section.collapsed .body{display:none}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{border:1px solid var(--line);padding:14px;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:#fff;font-size:18px}
+thead th small{display:block;font-weight:400;font-size:14px;color:#d4e1ee}
+tbody th{background:#eef2f6;color:var(--navy);width:200px;white-space:nowrap}
+tbody th .s{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.add{color:var(--amber);font-weight:900;background:var(--amber-bg);padding:1px 6px;border-radius:4px}
+.legend{margin-top:12px;font-size:15px;color:var(--muted)}
+ul.pts{margin:0;padding-left:1.3em}
+ul.pts li{margin:8px 0}
+ul.pts b{color:var(--navy)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+
+<div class="expand-all"> <button class="btn" onclick="toggleAll()">全セクションを展開/折りたたみ</button> </div>
+
+<div class="wrap">
+<h1>購買仕様書のレビュー・承認プロセスの変更</h1>
+<p class="sub">購買プロセス管理手順書を、文書管理手順書の同種類の書類と同じ流れにそろえます</p>
+
+<section>
+  <div class="head" onclick="this.parentNode.classList.toggle('collapsed')"><div class="n">1</div><h2>現行</h2><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="body">
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Case 1</th><th>Case 2<small>厚生労働省規格</small></th><th>Case 3<small>JIS・SG規格</small></th></tr></thead>
+      <tbody>
+        <tr><th>作成</th><td colspan="3">製品開発部（品質管理部、製造部に委託可）</td></tr>
+        <tr><th>承認</th><td>アウトソース先代表者<br>＆ 製造部門長</td><td>アウトソース先代表者<br>＆ 工作責任者</td><td>アウトソース先代表者<br>＆ 品質管理責任者</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section>
+  <div class="head" onclick="this.parentNode.classList.toggle('collapsed')"><div class="n">2</div><h2>変更後</h2><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="body">
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Case 1</th><th>Case 2<small>厚生労働省規格</small></th><th>Case 3<small>JIS・SG規格</small></th></tr></thead>
+      <tbody>
+        <tr><th>1. 社内レビュー</th><td>社内レビュー</td><td>社内レビュー<br>（<span class="add">工作責任者</span>参加）</td><td>社内レビュー<br>（<span class="add">品質管理責任者</span>参加）</td></tr>
+        <tr><th>2. 社内承認</th><td>製造部門長承認</td><td>製造部門長承認</td><td>製造部門長承認</td></tr>
+        <tr><th>3. 社外承認</th><td colspan="3">印刷し、アウトソース先に送付 ＆ 承認 ＆ 捺印</td></tr>
+        <tr><th>4. 捺印・保管</th><td>製造部門長捺印<br>品質保証本部保管</td><td>製造部門長 ＆ <span class="add">工作責任者</span>捺印<br>品質保証本部保管</td><td>製造部門長 ＆ <span class="add">品質管理責任者</span>捺印<br>品質保証本部保管</td></tr>
+      </tbody>
+    </table></div>
+    <p class="legend"><span class="add">オレンジ</span>＝Case 1 との違い</p>
+  </div>
+</section>
+
+<section>
+  <div class="head" onclick="this.parentNode.classList.toggle('collapsed')"><div class="n">3</div><h2>変わる点</h2><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="body">
+    <ul class="pts">
+      <li><b>全ケース同じ4ステップ</b>（社内レビュー → 製造部門長承認 → アウトソース先承認 → 社内捺印・保管）</li>
+      <li><b>製造部門長</b>が全ケースで承認・捺印</li>
+      <li><b>工作責任者・品質管理責任者</b>はレビューに参加し、捺印する</li>
+      <li><b>原本は品質保証本部</b>が保管</li>
+    </ul>
+    <p class="note">作成者（製品開発部、品質管理部・製造部に委託可）は変更なし。</p>
+  </div>
+</section>
+</div>
+
+<script>
+function toggleAll(){
+  const s=[...document.querySelectorAll('section')];
+  const anyOpen=s.some(x=>!x.classList.contains('collapsed'));
+  s.forEach(x=>x.classList.toggle('collapsed',anyOpen));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>承認すごろく</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --canvas:#E7EAF0;
+    --paper:#F6F8FB;
+    --paper-line:#D9E1EE;
+    --ink:#1E2A3A;
+    --ink-soft:#5B6B82;
+    --hanko:#C1392B;
+    --hanko-soft:#F5DEDB;
+    --go:#2F8F5B;
+    --go-soft:#DCEEE2;
+    --caution:#D98A26;
+    --caution-soft:#F8E9D0;
+    --caution-strong:#B4631A;
+    --stop:#C1392B;
+    --stop-soft:#F5DEDB;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:20px 10px;
+    overflow-x:auto;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  .sheet-wrap{
+    overflow-x:auto;
+    width:100%;
+    display:flex;
+    justify-content:center;
+  }
+  .sheet{
+    flex:0 0 auto;
+    width:210mm;
+    min-height:297mm;
+    background:var(--paper);
+    padding:11mm 13mm 9mm;
+    box-shadow:0 6px 30px rgba(30,42,58,.16);
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+  }
+  @media print{
+    @page{ size:A4; margin:0; }
+    body{ background:none; padding:0; }
+    .sheet{ box-shadow:none; width:210mm; min-height:297mm; }
+  }
+
+  /* ---------- header ---------- */
+  header{ display:flex; flex-direction:column; gap:4px; }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--hanko);
+    font-weight:700;
+  }
+  h1{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900;
+    font-size:33px;
+    line-height:1.15;
+    margin:0;
+    text-wrap:balance;
+    letter-spacing:.01em;
+  }
+  .subhead{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:500;
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .intro{
+    font-size:13px;
+    line-height:1.75;
+    color:var(--ink);
+    margin:2px 0 0;
+    max-width:62ch;
+  }
+  .intro b{
+    background:linear-gradient(transparent 62%, var(--hanko-soft) 62%);
+    font-weight:700;
+  }
+
+  /* ---------- section titles ---------- */
+  .section-title{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    margin:0 0 6px;
+    display:flex;
+    align-items:baseline;
+    gap:7px;
+  }
+  .section-title::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--hanko);
+    flex:0 0 auto;
+  }
+
+  /* ---------- diagrams ---------- */
+  figure.diagram{
+    margin:0;
+    border:1px solid var(--paper-line);
+    border-radius:14px;
+    background:#FFFFFF;
+    padding:10px 12px 8px;
+  }
+  figure.diagram svg{ display:block; width:100%; height:auto; }
+  figure.diagram svg text{ font-family:'Zen Kaku Gothic New', sans-serif; }
+  figure.diagram svg .lbl-strong{ font-family:'Zen Maru Gothic', sans-serif; font-weight:700; }
+  figcaption{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+    margin-top:6px;
+    padding-top:6px;
+    border-top:1px dashed var(--paper-line);
+  }
+
+  /* ---------- legend ---------- */
+  .legend-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:8px;
+  }
+  .legend-card{
+    border:1px solid var(--paper-line);
+    border-radius:12px;
+    padding:8px 9px 9px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    background:#FFFFFF;
+  }
+  .stamp{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:2.5px solid currentColor;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:11px;
+    transform:rotate(-9deg);
+    flex:0 0 auto;
+  }
+  .stamp--go{ color:var(--go); background:var(--go-soft); }
+  .stamp--caution{ color:var(--caution); background:var(--caution-soft); }
+  .stamp--strong{ color:var(--caution-strong); background:var(--caution-soft); }
+  .stamp--stop{ color:var(--stop); background:var(--stop-soft); }
+  .legend-card h3{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:12.5px;
+    margin:0;
+    font-weight:700;
+  }
+  .legend-card p{
+    font-size:11px;
+    line-height:1.55;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  /* ---------- callout ---------- */
+  .callout{
+    display:flex;
+    gap:9px;
+    align-items:flex-start;
+    background:var(--caution-soft);
+    border:1px solid #ECD3A4;
+    border-radius:12px;
+    padding:9px 12px;
+  }
+  .callout .stamp{ margin-top:1px; }
+  .callout h3{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:12.5px;
+    margin:0 0 2px;
+    color:#7A4A16;
+  }
+  .callout p{
+    font-size:11.5px;
+    line-height:1.6;
+    margin:0;
+    color:#6B4A20;
+  }
+
+  footer{
+    margin-top:auto;
+    padding-top:8px;
+    border-top:1px solid var(--paper-line);
+    font-size:10.5px;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+  }
+</style>
+
+<div class="sheet-wrap">
+<div class="sheet">
+
+  <header>
+    <span class="eyebrow">しくみ図解・A4一枚</span>
+    <h1>承認すごろく</h1>
+    <p class="subhead">書類が「OK」をもらってゴールするまでの旅</p>
+    <p class="intro">会社の申請書は、担当の人に順番に見てもらいながら進んでいきます。まるで<b>すごろく</b>のようにマスを進んだり戻ったりして、最後は「完了」のゴールを目ざします。この旅を裏で支えているのが、進行役の <b>Power&nbsp;Automate</b> と、頭脳役の <b>Azure&nbsp;Functions</b> という2つのしくみです。</p>
+  </header>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 700 448" role="img" aria-label="承認すごろくの盤面。スタートから承認者マスを通ってゴールへ進む。承認すると1つ先へ、差し戻し(軽微)だと1つ前のマスへ、差し戻し(要再レビュー)だとスタートのマスへ戻り、却下だとそこで旅が終わる。">
+      <defs>
+        <marker id="arrowGo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2F8F5B"></path>
+        </marker>
+        <marker id="arrowCaution" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#D98A26"></path>
+        </marker>
+        <marker id="arrowStrong" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#B4631A"></path>
+        </marker>
+        <marker id="arrowStop" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#C1392B"></path>
+        </marker>
+      </defs>
+
+      <!-- main path boxes -->
+      <rect x="250" y="14" width="180" height="54" rx="12" fill="#F6F8FB" stroke="#1E2A3A" stroke-width="1.6"></rect>
+      <text x="340" y="35" text-anchor="middle" class="lbl-strong" font-size="13" fill="#1E2A3A">スタート</text>
+      <text x="340" y="52" text-anchor="middle" font-size="11" fill="#5B6B82">申請書を出す</text>
+
+      <rect x="250" y="106" width="180" height="54" rx="12" fill="#F6F8FB" stroke="#1E2A3A" stroke-width="1.6"></rect>
+      <text x="340" y="127" text-anchor="middle" class="lbl-strong" font-size="13" fill="#1E2A3A">承認者マス</text>
+      <text x="340" y="144" text-anchor="middle" font-size="11" fill="#5B6B82">(1人目)</text>
+
+      <rect x="250" y="198" width="180" height="54" rx="12" fill="#F6F8FB" stroke="#1E2A3A" stroke-width="1.6"></rect>
+      <text x="340" y="219" text-anchor="middle" class="lbl-strong" font-size="13" fill="#1E2A3A">承認者マス</text>
+      <text x="340" y="236" text-anchor="middle" font-size="11" fill="#5B6B82">(2人目)</text>
+
+      <text x="340" y="278" text-anchor="middle" font-size="15" fill="#8C99AC">・・・</text>
+      <text x="340" y="294" text-anchor="middle" font-size="10" fill="#8C99AC">(承認者の人数ぶんくり返す)</text>
+
+      <rect x="250" y="316" width="180" height="54" rx="12" fill="#DCEEE2" stroke="#2F8F5B" stroke-width="1.8"></rect>
+      <text x="340" y="337" text-anchor="middle" class="lbl-strong" font-size="13" fill="#215E3D">ゴール</text>
+      <text x="340" y="354" text-anchor="middle" font-size="11" fill="#3E7A57">完了!</text>
+
+      <!-- reject end box -->
+      <rect x="524" y="198" width="150" height="54" rx="12" fill="#F5DEDB" stroke="#C1392B" stroke-width="1.6"></rect>
+      <text x="599" y="219" text-anchor="middle" class="lbl-strong" font-size="12.5" fill="#7A2318">しゅうりょう</text>
+      <text x="599" y="236" text-anchor="middle" font-size="10.5" fill="#8C4238">(却下)</text>
+
+      <!-- stamps -->
+      <circle cx="430" cy="14" r="15" fill="#F6F8FB" stroke="#1E2A3A" stroke-width="1.6"></circle>
+      <text x="430" y="19" text-anchor="middle" font-size="12" fill="#1E2A3A">出</text>
+      <circle cx="430" cy="106" r="15" fill="#F5DEDB" stroke="#C1392B" stroke-width="1.6"></circle>
+      <text x="430" y="111" text-anchor="middle" font-size="12" fill="#C1392B">承</text>
+      <circle cx="430" cy="198" r="15" fill="#F5DEDB" stroke="#C1392B" stroke-width="1.6"></circle>
+      <text x="430" y="203" text-anchor="middle" font-size="12" fill="#C1392B">承</text>
+      <circle cx="430" cy="316" r="15" fill="#DCEEE2" stroke="#2F8F5B" stroke-width="1.6"></circle>
+      <text x="430" y="321" text-anchor="middle" font-size="12" fill="#215E3D">完</text>
+      <circle cx="674" cy="198" r="15" fill="#F5DEDB" stroke="#C1392B" stroke-width="1.6"></circle>
+      <text x="674" y="203" text-anchor="middle" font-size="12" fill="#C1392B">止</text>
+
+      <!-- forward arrows (approve) -->
+      <line x1="340" y1="68" x2="340" y2="103" stroke="#2F8F5B" stroke-width="2.4" marker-end="url(#arrowGo)"></line>
+      <text x="356" y="90" font-size="10.5" fill="#215E3D" class="lbl-strong">承認 → 次のマスへ</text>
+      <line x1="340" y1="160" x2="340" y2="195" stroke="#2F8F5B" stroke-width="2.4" marker-end="url(#arrowGo)"></line>
+      <line x1="340" y1="252" x2="340" y2="313" stroke="#2F8F5B" stroke-width="2.4" marker-end="url(#arrowGo)"></line>
+
+      <!-- minor return: App2 -> App1 -->
+      <path d="M250,238 C176,238 176,132 250,132" fill="none" stroke="#D98A26" stroke-width="2.4" marker-end="url(#arrowCaution)"></path>
+      <text x="168" y="178" text-anchor="end" font-size="10.5" fill="#8A5A17" class="lbl-strong">差し戻し(軽微)</text>
+      <text x="168" y="191" text-anchor="end" font-size="9.5" fill="#8A5A17">1つ前のマスへ戻る</text>
+
+      <!-- major return: App2 -> Start -->
+      <path d="M250,252 C128,252 128,40 250,40" fill="none" stroke="#B4631A" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arrowStrong)"></path>
+      <text x="122" y="150" text-anchor="end" font-size="10.5" fill="#7A420F" class="lbl-strong">差し戻し(要再レビュー)</text>
+      <text x="122" y="163" text-anchor="end" font-size="9.5" fill="#7A420F">最初のマスへ戻る</text>
+
+      <!-- reject: App2 -> end box -->
+      <line x1="430" y1="225" x2="519" y2="225" stroke="#C1392B" stroke-width="2.4" marker-end="url(#arrowStop)"></line>
+      <text x="474" y="212" text-anchor="middle" font-size="10.5" fill="#7A2318" class="lbl-strong">却下</text>
+      <text x="474" y="240" text-anchor="middle" font-size="9.5" fill="#7A2318">旅はここで終わり</text>
+    </svg>
+    <figcaption>図1: 申請書は「すごろく」のマスを進みます。承認されると次のマスへ、差し戻しなら手前や最初のマスへ戻り、却下ならそこで旅が終わります。</figcaption>
+  </figure>
+
+  <div>
+    <p class="section-title">旅の途中で起きる4つのできごと</p>
+    <div class="legend-grid">
+      <div class="legend-card">
+        <span class="stamp stamp--go">OK</span>
+        <h3>承認</h3>
+        <p>次のマスへ進める。旅はどんどん前に進む。</p>
+      </div>
+      <div class="legend-card">
+        <span class="stamp stamp--caution">△</span>
+        <h3>差し戻し(軽微)</h3>
+        <p>1つ前のマスに戻って、少しだけ直してもらう。</p>
+      </div>
+      <div class="legend-card">
+        <span class="stamp stamp--strong">▲</span>
+        <h3>差し戻し(要再レビュー)</h3>
+        <p>スタートのマスまで戻って、最初から見直す。</p>
+      </div>
+      <div class="legend-card">
+        <span class="stamp stamp--stop">×</span>
+        <h3>却下</h3>
+        <p>そこで旅は終わり。今回は先へ進めない。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="stamp stamp--strong" style="font-size:10px;">上限</span>
+    <div>
+      <h3>戻りすぎを防ぐルール</h3>
+      <p>「差し戻し」が何度も続くと、いつまでもゴールできません。そこで戻れる回数の上限をあらかじめ決めておき、超えたら担当の責任者にすぐ知らせて、旅をいったん止めるようになっています。</p>
+    </div>
+  </div>
+
+  <div>
+    <p class="section-title">旅を支える2人の係</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 640 176" role="img" aria-label="進行役と頭脳役の関係図。進行役(Power Automate)が頭脳役(Azure Functions)に次の手続きを問い合わせ、頭脳役が答えを返す。">
+        <defs>
+          <marker id="arrowInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#1E2A3A"></path>
+          </marker>
+        </defs>
+
+        <rect x="34" y="42" width="230" height="92" rx="14" fill="#F6F8FB" stroke="#1E2A3A" stroke-width="1.6"></rect>
+        <text x="149" y="70" text-anchor="middle" class="lbl-strong" font-size="14" fill="#1E2A3A">進行役</text>
+        <text x="149" y="87" text-anchor="middle" font-size="10.5" fill="#5B6B82">Power Automate</text>
+        <text x="149" y="107" text-anchor="middle" font-size="10.5" fill="#5B6B82">決められた順番で</text>
+        <text x="149" y="121" text-anchor="middle" font-size="10.5" fill="#5B6B82">手続きを一歩ずつ進める係</text>
+
+        <rect x="376" y="42" width="230" height="92" rx="14" fill="#F6F8FB" stroke="#C1392B" stroke-width="1.6"></rect>
+        <text x="491" y="70" text-anchor="middle" class="lbl-strong" font-size="14" fill="#7A2318">頭脳役</text>
+        <text x="491" y="87" text-anchor="middle" font-size="10.5" fill="#8C4238">Azure Functions</text>
+        <text x="491" y="107" text-anchor="middle" font-size="10.5" fill="#8C4238">承認者や次の一手を</text>
+        <text x="491" y="121" text-anchor="middle" font-size="10.5" fill="#8C4238">計算して答える係</text>
+
+        <line x1="266" y1="64" x2="373" y2="64" stroke="#1E2A3A" stroke-width="2" marker-end="url(#arrowInk)"></line>
+        <text x="320" y="54" text-anchor="middle" font-size="10.5" fill="#1E2A3A">次は誰に聞けばいい?</text>
+
+        <line x1="373" y1="112" x2="266" y2="112" stroke="#1E2A3A" stroke-width="2" marker-end="url(#arrowInk)"></line>
+        <text x="320" y="132" text-anchor="middle" font-size="10.5" fill="#1E2A3A">この人だよ、次はここ!</text>
+      </svg>
+      <figcaption>図2: 進行役(Power Automate)は自分では判断せず、頭脳役(Azure Functions)に「次はどうする?」と聞きながら旅を進めています。</figcaption>
+    </figure>
+  </div>
+
+  <footer>
+    <span>Main-ApprovalEngine と Child_Generic_ListUpdate、2つのフローの動きをやさしく図にしたものです。</span>
+    <span>承認すごろく</span>
+  </footer>
+
+</div>
+</div>
+
+</body></html>
